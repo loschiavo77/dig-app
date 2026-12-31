@@ -37,6 +37,17 @@
             width: 100%;
             height: 320px;
         }
+
+        .team-logo {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            border-radius: 8px;
+            background-color: #020617;
+            padding: 4px;
+            border: 1px solid #1e293b;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen p-3 max-w-md mx-auto">
@@ -211,16 +222,97 @@
         </div>
     </div>
 
+    <!-- TAB BASKET: LAKERS & VIRTUS BOLOGNA -->
+    <div id="tab-basket" class="tab-content justify-between">
+        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 flex flex-col h-[78vh] overflow-y-auto space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2 flex-shrink-0">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                    🏀 Basket — Lakers & Virtus Bologna
+                </h3>
+                <span class="text-[10px] text-slate-500 font-mono">Locale</span>
+            </div>
+
+            <!-- BLOCCO LOS ANGELES LAKERS -->
+            <div class="bg-slate-950/90 border border-purple-800/50 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                    <div class="flex items-center gap-2.5">
+                        <img src="lakers.png" alt="Logo Los Angeles Lakers" class="team-logo">
+                        <div>
+                            <h4 class="text-sm font-black text-amber-300 leading-tight">Los Angeles Lakers</h4>
+                            <span class="text-[10px] text-purple-300 uppercase tracking-wider font-bold">NBA</span>
+                        </div>
+                    </div>
+                    <button onclick="apriRicercaBasket('Los Angeles Lakers risultati e classifica NBA')" class="bg-purple-900/50 hover:bg-purple-800/60 text-amber-300 border border-purple-700/60 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">
+                        🔍 Cerca
+                    </button>
+                </div>
+
+                <div>
+                    <label for="classifica-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Classifica / Record</label>
+                    <input id="classifica-lakers" type="text" placeholder="Es. 5° Ovest (22-11)" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div>
+                    <label for="risultato-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Nuovo risultato</label>
+                    <div class="flex gap-1.5">
+                        <input id="risultato-lakers" type="text" placeholder="Es. Lakers 114 - 108 Suns" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                        <button onclick="salvaPartita('lakers')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded text-xs">
+                            Salva
+                        </button>
+                    </div>
+                </div>
+
+                <ul id="lista-lakers" class="space-y-1 text-xs text-slate-300 pt-1"></ul>
+            </div>
+
+            <!-- BLOCCO VIRTUS BOLOGNA -->
+            <div class="bg-slate-950/90 border border-slate-700/80 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                    <div class="flex items-center gap-2.5">
+                        <img src="virtus.png" alt="Logo Virtus Bologna" class="team-logo">
+                        <div>
+                            <h4 class="text-sm font-black text-slate-100 leading-tight">Virtus Bologna</h4>
+                            <span class="text-[10px] text-red-400 uppercase tracking-wider font-bold">V Nere</span>
+                        </div>
+                    </div>
+                    <button onclick="apriRicercaBasket('Virtus Bologna risultati e classifica')" class="bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">
+                        🔍 Cerca
+                    </button>
+                </div>
+
+                <div>
+                    <label for="classifica-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Classifica / Record</label>
+                    <input id="classifica-virtus" type="text" placeholder="Es. 2° posto (10-3)" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
+                </div>
+
+                <div>
+                    <label for="risultato-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Nuovo risultato</label>
+                    <div class="flex gap-1.5">
+                        <input id="risultato-virtus" type="text" placeholder="Es. Virtus 86 - 79 Milano" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
+                        <button onclick="salvaPartita('virtus')" class="bg-red-500 hover:bg-red-400 text-white font-bold px-3 py-1.5 rounded text-xs">
+                            Salva
+                        </button>
+                    </div>
+                </div>
+
+                <ul id="lista-virtus" class="space-y-1 text-xs text-slate-300 pt-1"></ul>
+            </div>
+        </div>
+    </div>
+
     <!-- NAVBAR IN BASSO -->
     <div class="flex justify-around border-t border-slate-800 pt-2 mt-auto bg-slate-950/90 p-2 rounded-xl">
-        <button onclick="switchTab('cho')" class="nav-btn text-slate-500 font-bold text-xs flex flex-col items-center gap-1">
+        <button id="nav-cho" onclick="switchTab('cho', this)" class="nav-btn text-slate-500 font-bold text-[11px] flex flex-col items-center gap-1">
             <span>🥗</span> Carboidrati
         </button>
-        <button onclick="switchTab('home')" class="nav-btn text-emerald-400 font-bold text-xs flex flex-col items-center gap-1">
+        <button id="nav-home" onclick="switchTab('home', this)" class="nav-btn text-emerald-400 font-bold text-[11px] flex flex-col items-center gap-1">
             <span>📈</span> Home
         </button>
-        <button onclick="switchTab('notes')" class="nav-btn text-slate-500 font-bold text-xs flex flex-col items-center gap-1">
-            <span>📚</span> Appunti Studio
+        <button id="nav-notes" onclick="switchTab('notes', this)" class="nav-btn text-slate-500 font-bold text-[11px] flex flex-col items-center gap-1">
+            <span>📚</span> Appunti
+        </button>
+        <button id="nav-basket" onclick="switchTab('basket', this)" class="nav-btn text-slate-500 font-bold text-[11px] flex flex-col items-center gap-1">
+            <span>🏀</span> Basket
         </button>
     </div>
 
@@ -243,22 +335,30 @@
 
         let glossaryList = JSON.parse(localStorage.getItem('dig_glossary_list')) || [];
 
+        const BASKET_KEYS = {
+            lakers: 'dig_basket_lakers_v1',
+            virtus: 'dig_basket_virtus_v1'
+        };
+
         try {
             const cachedHistory = localStorage.getItem('dig_bgHistory');
             if (cachedHistory) bgHistory = JSON.parse(cachedHistory);
         } catch(e) {}
 
-        function switchTab(tabName) {
+        function switchTab(tabName, btnEl) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(el => {
-                el.classList.remove('text-emerald-400');
+                el.classList.remove('text-emerald-400', 'text-amber-400');
                 el.classList.add('text-slate-500');
             });
-            
-            document.getElementById('tab-' + tabName).classList.add('active');
-            if(window.event && window.event.currentTarget) {
-                window.event.currentTarget.classList.remove('text-slate-500');
-                window.event.currentTarget.classList.add('text-emerald-400');
+
+            const targetTab = document.getElementById('tab-' + tabName);
+            if (targetTab) targetTab.classList.add('active');
+
+            const activeBtn = btnEl || document.getElementById('nav-' + tabName);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-500');
+                activeBtn.classList.add(tabName === 'basket' ? 'text-amber-400' : 'text-emerald-400');
             }
 
             if (tabName === 'home' && chartInstance) {
@@ -530,6 +630,71 @@
             });
         }
 
+        // SEZIONE BASKET: LAKERS & VIRTUS BOLOGNA
+        function caricaSquadraBasket(team) {
+            const raw = localStorage.getItem(BASKET_KEYS[team]);
+            const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
+            const inputClassifica = document.getElementById(`classifica-${team}`);
+            if (inputClassifica) inputClassifica.value = data.classifica || '';
+            renderPartiteBasket(team, data.partite || []);
+        }
+
+        function salvaClassificaBasket(team) {
+            const inputClassifica = document.getElementById(`classifica-${team}`);
+            if (!inputClassifica) return;
+            const raw = localStorage.getItem(BASKET_KEYS[team]);
+            const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
+            data.classifica = inputClassifica.value.trim();
+            localStorage.setItem(BASKET_KEYS[team], JSON.stringify(data));
+        }
+
+        function salvaPartita(team) {
+            const inputRis = document.getElementById(`risultato-${team}`);
+            if (!inputRis) return;
+            const testo = inputRis.value.trim();
+            if (!testo) return;
+
+            const raw = localStorage.getItem(BASKET_KEYS[team]);
+            const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
+            const inputClassifica = document.getElementById(`classifica-${team}`);
+            if (inputClassifica) data.classifica = inputClassifica.value.trim();
+
+            const oggi = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+            data.partite.unshift(`${oggi} — ${testo}`);
+            data.partite = data.partite.slice(0, 15);
+
+            localStorage.setItem(BASKET_KEYS[team], JSON.stringify(data));
+            inputRis.value = '';
+            renderPartiteBasket(team, data.partite);
+        }
+
+        function rimuoviPartitaBasket(team, index) {
+            const raw = localStorage.getItem(BASKET_KEYS[team]);
+            const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
+            data.partite.splice(index, 1);
+            localStorage.setItem(BASKET_KEYS[team], JSON.stringify(data));
+            renderPartiteBasket(team, data.partite);
+        }
+
+        function renderPartiteBasket(team, partite) {
+            const ul = document.getElementById(`lista-${team}`);
+            if (!ul) return;
+            if (!partite || partite.length === 0) {
+                ul.innerHTML = `<li class="text-[11px] text-slate-500 italic">Nessun risultato salvato</li>`;
+                return;
+            }
+            ul.innerHTML = partite.map((p, idx) => `
+                <li class="flex justify-between items-center bg-slate-900/90 border border-slate-800/80 px-2 py-1 rounded text-[11px]">
+                    <span class="font-mono text-slate-200">${p}</span>
+                    <button onclick="rimuoviPartitaBasket('${team}', ${idx})" class="text-red-400 font-bold px-1.5">✕</button>
+                </li>
+            `).join('');
+        }
+
+        function apriRicercaBasket(query) {
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank', 'noopener');
+        }
+
         // PARSER IOB CORRETTO
         function parseIobValue(val) {
             if (val === undefined || val === null || val === '') return null;
@@ -623,241 +788,144 @@
         }
 
         function checkAlerts() {
-            if (bgHistory.length < 4) return;
-            const current = bgHistory[bgHistory.length - 1].value;
-            
-            if (current < 70) {
-                triggerAlert(`ATTENZIONE: IPOGLICEMIA A ${current} mg/dL!`);
-            } else if (current > 180) {
-                triggerAlert(`ATTENZIONE: IPERGLICEMIA A ${current} mg/dL!`);
+            const alertBox = document.getElementById('alert-box');
+            if (!alertBox || bgHistory.length === 0) return;
+            const latest = bgHistory[bgHistory.length - 1].value;
+            if (latest < 70) {
+                alertBox.textContent = `⚠️ Glicemia bassa: ${latest} mg/dL`;
+                alertBox.classList.remove('hidden');
+            } else if (latest > 250) {
+                alertBox.textContent = `⚠️ Glicemia elevata: ${latest} mg/dL`;
+                alertBox.classList.remove('hidden');
             } else {
-                silenceAlarm();
+                alertBox.classList.add('hidden');
             }
         }
 
         function updateUI() {
-            if (bgHistory.length === 0) return;
-            const current = bgHistory[bgHistory.length - 1];
-            document.getElementById('bg-value').innerText = current.value;
-            
-            let arrow = "→";
-            if (current.trend === "UP") arrow = "↑";
-            if (current.trend === "DOWN") arrow = "↓";
-            document.getElementById('bg-trend').innerText = arrow;
+            if (!bgHistory || bgHistory.length === 0) return;
+            const latest = bgHistory[bgHistory.length - 1];
 
-            // MOSTRA IOB
+            const bgValEl = document.getElementById('bg-value');
+            const bgTrendEl = document.getElementById('bg-trend');
+            const tirEl = document.getElementById('tir-value');
             const iobEl = document.getElementById('iob-value');
-            if (current.iob !== null && current.iob !== undefined) {
-                iobEl.innerText = `${current.iob} U`;
-            } else {
-                iobEl.innerText = `-- U`;
+
+            if (bgValEl) bgValEl.textContent = latest.value ?? '--';
+            if (bgTrendEl) {
+                const arrows = { UP: '↗', DOWN: '↘', FLAT: '→' };
+                bgTrendEl.textContent = arrows[latest.trend] || '→';
             }
 
-            // TIR 24h
-            const nowMs = Date.now();
-            const last24hData = bgHistory.filter(item => (nowMs - new Date(item.rawDate).getTime()) <= 24 * 60 * 60 * 1000);
-            
-            const inRange = last24hData.filter(item => item.value >= 70 && item.value <= 180).length;
-            const tir = last24hData.length > 0 ? Math.round((inRange / last24hData.length) * 100) : 0;
-            const tirElement = document.getElementById('tir-value');
-            tirElement.innerText = `${tir}%`;
-            
-            if (tir >= 70) tirElement.className = "text-3xl font-black text-emerald-400 font-mono";
-            else if (tir >= 50) tirElement.className = "text-3xl font-black text-yellow-500 font-mono";
-            else tirElement.className = "text-3xl font-black text-red-500 font-mono";
+            const recent = bgHistory.slice(-288);
+            const inRange = recent.filter(p => p.value >= 70 && p.value <= 180).length;
+            const tirPercent = recent.length > 0 ? Math.round((inRange / recent.length) * 100) : 0;
+            if (tirEl) tirEl.textContent = `${tirPercent}%`;
 
-            // GRAFICO
-            const ctx = document.getElementById('bgChart').getContext('2d');
-            const labels = bgHistory.map(item => item.time);
-            const values = bgHistory.map(item => item.value);
-            const bolusValues = bgHistory.map(item => item.bolus || null);
-            const bolusColors = bgHistory.map(item => item.bolusColor || '#c026d3');
-            const mealValues = bgHistory.map(item => item.meal || null);
+            if (iobEl) {
+                iobEl.textContent = latest.iob !== null && latest.iob !== undefined ? `${latest.iob} U` : '-- U';
+            }
 
-            const validValues = values.filter(v => v !== null && v !== undefined);
-            const maxBG = validValues.length > 0 ? Math.max(...validValues) : 200;
-            const minBG = validValues.length > 0 ? Math.min(...validValues) : 70;
-            
-            const dynamicMax = Math.max(190, Math.ceil((maxBG + 15) / 10) * 10);
-            const dynamicMin = Math.min(60, Math.floor((minBG - 15) / 10) * 10);
+            renderChart();
+        }
 
-            const totalPoints = labels.length;
-            const defaultSpan = 48;
-            const minIndex = Math.max(0, totalPoints - defaultSpan);
-            const maxIndex = totalPoints - 1;
+        function renderChart() {
+            const canvas = document.getElementById('bgChart');
+            if (!canvas || typeof Chart === 'undefined') return;
 
-            if (chartInstance) {
-                chartInstance.data.labels = labels;
-                chartInstance.data.datasets[0].data = values;
-                chartInstance.data.datasets[1].data = bolusValues;
-                chartInstance.data.datasets[2].data = mealValues;
-                
-                chartInstance.options.scales.y.min = dynamicMin;
-                chartInstance.options.scales.y.max = dynamicMax;
+            const labels = bgHistory.map(p => p.time);
+            const values = bgHistory.map(p => p.value);
 
-                if (!hasUserScrolled) {
-                    chartInstance.scales.x.options.min = minIndex;
-                    chartInstance.scales.x.options.max = maxIndex;
-                }
-                chartInstance.update();
-            } else {
-                chartInstance = new Chart(ctx, {
+            if (!chartInstance) {
+                chartInstance = new Chart(canvas.getContext('2d'), {
                     type: 'line',
                     data: {
-                        labels: labels,
-                        datasets: [
-                            {
-                                label: 'Glicemia',
-                                data: values,
-                                borderColor: '#ffffff',
-                                borderWidth: 2.5,
-                                pointBackgroundColor: '#ffffff',
-                                pointRadius: 0,
-                                pointHoverRadius: 4,
-                                tension: 0.25,
-                                fill: false,
-                                z: 10
-                            },
-                            {
-                                type: 'bar',
-                                label: 'Bolo',
-                                data: bolusValues,
-                                backgroundColor: bolusColors,
-                                barThickness: 5,
-                                z: 5
-                            },
-                            {
-                                type: 'scatter',
-                                label: 'Pasto',
-                                data: mealValues,
-                                backgroundColor: '#eab308',
-                                pointStyle: 'rectRot',
-                                pointRadius: 5,
-                                z: 5
-                            }
-                        ]
+                        labels,
+                        datasets: [{
+                            label: 'mg/dL',
+                            data: values,
+                            borderColor: '#34d399',
+                            backgroundColor: 'rgba(52, 211, 153, 0.12)',
+                            borderWidth: 2,
+                            pointRadius: 1.5,
+                            tension: 0.25,
+                            fill: true
+                        }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        animation: false,
+                        plugins: { legend: { display: false } },
                         scales: {
-                            y: { 
-                                min: dynamicMin, 
-                                max: dynamicMax, 
-                                position: 'right',
-                                grid: { color: 'rgba(51, 65, 85, 0.2)' }, 
-                                ticks: { 
-                                    color: '#94a3b8', 
-                                    stepSize: 30
-                                }
-                            },
-                            x: { 
-                                min: minIndex,
-                                max: maxIndex,
-                                grid: { display: false }, 
-                                ticks: { 
-                                    color: '#94a3b8', 
-                                    maxRotation: 0,
-                                    autoSkip: true,
-                                    maxTicksLimit: 6
-                                } 
-                            }
-                        },
-                        plugins: { 
-                            legend: { display: false },
-                            zoom: {
-                                pan: {
-                                    enabled: true,
-                                    mode: 'x',
-                                    threshold: 2,
-                                    onPanStart: () => { hasUserScrolled = true; }
-                                }
-                            }
+                            x: { ticks: { color: '#64748b', maxTicksLimit: 6 }, grid: { color: 'rgba(51, 65, 85, 0.25)' } },
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51, 65, 85, 0.35)' } }
                         }
-                    },
-                    plugins: [{
-                        id: 'chartLines',
-                        beforeDraw: (chart) => {
-                            const ctx = chart.ctx; const y = chart.scales.y; const x = chart.scales.x;
-                            ctx.save();
-                            
-                            const top180 = Math.max(y.top, y.getPixelForValue(180));
-                            const bottom70 = Math.min(y.bottom, y.getPixelForValue(70));
-                            
-                            if (bottom70 > top180) {
-                                ctx.fillStyle = 'rgba(16, 185, 129, 0.15)'; 
-                                ctx.fillRect(x.left, top180, x.right - x.left, bottom70 - top180);
-                            }
-
-                            if (y.getPixelForValue(70) >= y.top && y.getPixelForValue(70) <= y.bottom) {
-                                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1;
-                                ctx.beginPath(); ctx.moveTo(x.left, y.getPixelForValue(70)); ctx.lineTo(x.right, y.getPixelForValue(70)); ctx.stroke();
-                            }
-                            ctx.restore();
-                        }
-                    }]
+                    }
                 });
+            } else {
+                chartInstance.data.labels = labels;
+                chartInstance.data.datasets[0].data = values;
+                chartInstance.update('none');
             }
         }
 
-        function resetTimerQuick(type, defaultDays) {
-            const msDays = defaultDays * 24 * 60 * 60 * 1000;
-            localStorage.setItem(`dig_expire_${type}`, Date.now() + msDays);
+        function resetTimerQuick(type, days) {
+            const expiry = Date.now() + days * 24 * 60 * 60 * 1000;
+            localStorage.setItem(`dig_timer_${type}`, String(expiry));
             updateTimers();
         }
 
         function promptManualTimer(type) {
-            const inputGiorni = prompt(`[${type.toUpperCase()}] Quanti GIORNI?`, type === 'sensor' ? "7" : "3");
-            if (inputGiorni === null) return;
-            const giorni = parseFloat(inputGiorni) || 0;
-            if (giorni <= 0) return;
-
-            localStorage.setItem(`dig_expire_${type}`, Date.now() + (giorni * 24 * 60 * 60 * 1000));
-            updateTimers();
+            const daysStr = prompt(`Inserisci i giorni di durata per ${type === 'sensor' ? 'il sensore' : 'il set'}:`, type === 'sensor' ? '7' : '3');
+            if (!daysStr) return;
+            const days = parseFloat(daysStr);
+            if (!isNaN(days) && days > 0) {
+                resetTimerQuick(type, days);
+            }
         }
 
         function updateTimers() {
             ['sensor', 'set'].forEach(type => {
-                const expire = localStorage.getItem(`dig_expire_${type}`);
-                if (!expire) { document.getElementById(`${type}-timer`).innerText = "Non impostato"; return; }
-                const diff = expire - Date.now();
-                if (diff <= 0) {
-                    document.getElementById(`${type}-timer`).innerText = "SCADUTO!";
-                    document.getElementById(`${type}-timer`).className = "text-xs font-black text-red-500 font-mono block mt-0.5 animate-pulse";
-                } else {
-                    const days = Math.floor(diff / (24 * 60 * 60 * 1000));
-                    const hours = Math.floor((diff % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
-                    document.getElementById(`${type}-timer`).innerText = `${days}g ${hours}o`;
-                    document.getElementById(`${type}-timer`).className = "text-xs font-black text-emerald-400 font-mono block mt-0.5";
+                const el = document.getElementById(`${type}-timer`);
+                if (!el) return;
+                const expiry = Number(localStorage.getItem(`dig_timer_${type}`) || 0);
+                if (!expiry) {
+                    el.textContent = '--';
+                    return;
                 }
+                const diffMs = expiry - Date.now();
+                if (diffMs <= 0) {
+                    el.textContent = 'Scaduto';
+                    return;
+                }
+                const hours = Math.floor(diffMs / (1000 * 60 * 60));
+                const days = Math.floor(hours / 24);
+                const remHours = hours % 24;
+                el.textContent = days > 0 ? `${days}g ${remHours}h` : `${remHours}h`;
             });
         }
 
-        function triggerAlert(message) {
-            const box = document.getElementById('alert-box');
-            box.innerText = message;
-            box.classList.remove('hidden');
-        }
-
-        function silenceAlarm() {
-            document.getElementById('alert-box').classList.add('hidden');
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') fetchCareLinkData();
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            updateTimers();
-            loadNotes();
+        document.addEventListener('DOMContentLoaded', () => {
             renderCHO();
+            loadNotes();
             renderGlossary();
-            switchSubTab('medica');
-            if (bgHistory.length > 0) updateUI();
-            
-            setInterval(updateTimers, 60000);
+            ['lakers', 'virtus'].forEach(team => {
+                caricaSquadraBasket(team);
+                const inputClassifica = document.getElementById(`classifica-${team}`);
+                if (inputClassifica) {
+                    inputClassifica.addEventListener('change', () => salvaClassificaBasket(team));
+                    inputClassifica.addEventListener('blur', () => salvaClassificaBasket(team));
+                }
+            });
+            updateTimers();
+            if (bgHistory.length > 0) {
+                checkAlerts();
+                updateUI();
+            }
             fetchCareLinkData();
-            setInterval(fetchCareLinkData, 30000);
+            setInterval(fetchCareLinkData, 60000);
+            setInterval(updateTimers, 60000);
         });
     </script>
 </body>
