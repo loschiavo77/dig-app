@@ -1,0 +1,74 @@
+{
+  "updatedAt": "2027-01-01T08:44:33.198Z",
+  "lakers": {
+    "regular": {
+      "standing": "1st in Pacific Division · 26-8",
+      "nextGame": "03/01 ore 02:00 CET · LAL @ CHI",
+      "matches": [
+        {
+          "id": "espn-lal-401910232",
+          "won": true,
+          "text": "01/01 · Pelicans 111 - 116 Lakers"
+        },
+        {
+          "id": "espn-lal-401910219",
+          "won": true,
+          "text": "30/12 · Lakers 131 - 113 Rockets"
+        },
+        {
+          "id": "espn-lal-401910206",
+          "won": true,
+          "text": "28/12 · Lakers 110 - 98 Grizzlies"
+        },
+        {
+          "id": "espn-lal-401909099",
+          "won": false,
+          "text": "25/12 · Lakers 104 - 126 76ers"
+        },
+        {
+          "id": "espn-lal-401910184",
+          "won": false,
+          "text": "24/12 · Lakers 110 - 132 Nuggets"
+        },
+        {
+          "id": "espn-lal-401910167",
+          "won": true,
+          "text": "22/12 · Lakers 109 - 108 Pacers"
+        },
+        {
+          "id": "espn-lal-401910148",
+          "won": true,
+          "text": "20/12 · Nuggets 106 - 114 Lakers"
+        },
+        {
+          "id": "espn-lal-401910142",
+          "won": true,
+          "text": "19/12 · Timberwolves 116 - 131 Lakers"
+        }
+      ]
+    },
+    "playoff": {
+      "standing": "In attesa dei Playoff NBA 2027",
+      "nextGame": "Da definire al termine della Regular Season",
+      "matches": []
+    }
+  },
+  "virtus": {
+    "eurolega": {
+      "standing": "11° posto · 10 Vittorie - 10 Sconfitte",
+      "nextGame": "08/01 ore 20:30 CET @ Saski Baskonia",
+      "matches": [
+        {
+          "id": "sdb-vir-2565644",
+          "won": false,
+          "text": "30/12 · Virtus Pallacanestro Bologna 84 - 100 Olimpia Milano"
+        }
+      ]
+    },
+    "lba": {
+      "standing": "1° posto · 12 Vittorie - 1 Sconfitta (24 pt)",
+      "nextGame": "03/01 ore 12:00 CET @ Napoli Basket",
+      "matches": []
+    }
+  }
+}
