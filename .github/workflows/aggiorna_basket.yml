@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Fetch Lakers (con tabellino) e Virtus Bologna (maschile)
+      - name: Fetch Lakers (solo Conference) e Virtus Bologna (maschile)
         run: |
           node -e '
           const fs = require("fs");
@@ -42,54 +42,33 @@ jobs:
             return `${dd}/${mm}`;
           }
 
-          async function getEspnBoxscore(eventId) {
-            try {
-              const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${encodeURIComponent(eventId)}`);
-              if (!res.ok) return [];
-              const json = await res.json();
-              const playersBlock = json.boxscore?.players || [];
-              const rows = [];
+          function extractConferenceRankAndRecord(standingsJson) {
+            const groups = standingsJson?.children || [];
+            const westGroup = groups.find(g => String(g.name || g.abbreviation || "").toLowerCase().includes("west"));
+            const entries = westGroup?.standings?.entries || [];
 
-              playersBlock.forEach(teamBlock => {
-                const teamAbbr = teamBlock.team?.abbreviation || "";
-                const statGroup = teamBlock.statistics?.[0];
-                const labels = statGroup?.labels || [];
-                const athletes = statGroup?.athletes || [];
-
-                const ptsIdx = labels.findIndex(l => l === "PTS");
-                const rebIdx = labels.findIndex(l => l === "REB");
-                const astIdx = labels.findIndex(l => l === "AST");
-                const minIdx = labels.findIndex(l => l === "MIN");
-
-                athletes.forEach(a => {
-                  if (a.didNotPlay) return;
-                  const stats = a.stats || [];
-                  const pts = ptsIdx >= 0 ? (stats[ptsIdx] || "0") : "0";
-                  const reb = rebIdx >= 0 ? (stats[rebIdx] || "0") : "0";
-                  const ast = astIdx >= 0 ? (stats[astIdx] || "0") : "0";
-                  const min = minIdx >= 0 ? (stats[minIdx] || "-") : "-";
-                  rows.push({
-                    team: teamAbbr,
-                    name: a.athlete?.shortName || a.athlete?.displayName || "Giocatore",
-                    min,
-                    pts: Number(pts) || 0,
-                    ptsDisplay: pts,
-                    reb,
-                    ast
-                  });
-                });
-              });
-
-              return rows.sort((a, b) => b.pts - a.pts).slice(0, 14);
-            } catch (e) {
-              return [];
+            for (let i = 0; i < entries.length; i++) {
+              const entry = entries[i];
+              const teamId = String(entry?.team?.id || "");
+              const teamName = String(entry?.team?.displayName || "").toLowerCase();
+              if (teamId === "13" || teamName.includes("lakers")) {
+                const rankStat = (entry.stats || []).find(s => s.name === "playoffSeed" || s.name === "rank");
+                const confRank = Number(rankStat?.value) || (i + 1);
+                const overallStat = (entry.stats || []).find(s => s.name === "overall");
+                const winsStat = (entry.stats || []).find(s => s.name === "wins");
+                const lossesStat = (entry.stats || []).find(s => s.name === "losses");
+                const recText = overallStat?.displayValue
+                  || (winsStat && lossesStat ? `${winsStat.value}-${lossesStat.value}` : "");
+                return { rank: confRank, record: recText };
+              }
             }
+            return null;
           }
 
           async function getLakersFromEspn() {
             const out = {
               regular: {
-                standing: "2° posto Ovest · 26 Vittorie - 8 Sconfitte",
+                standing: "2° posto Western Conference · 26-8",
                 nextGame: "03/01 ore 02:00 CET @ Chicago Bulls",
                 matches: []
               },
@@ -101,15 +80,27 @@ jobs:
             };
 
             try {
-              const teamRes = await fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13");
-              if (teamRes.ok) {
+              const [teamRes, standRes] = await Promise.allSettled([
+                fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13"),
+                fetch("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings")
+              ]);
+
+              let confData = null;
+              if (standRes.status === "fulfilled" && standRes.value.ok) {
+                const standJson = await standRes.value.json();
+                confData = extractConferenceRankAndRecord(standJson);
+              }
+
+              if (teamRes.status === "fulfilled" && teamRes.value.ok) {
                 const teamJson = await teamRes.json();
                 const t = teamJson.team || {};
-                const rec = t.record?.items?.[0]?.summary || "";
-                const standingSum = t.standingSummary || "";
-                if (rec || standingSum) {
-                  out.regular.standing = `${standingSum}${standingSum && rec ? " · " : ""}${rec}`.trim();
+                const rec = confData?.record || t.record?.items?.[0]?.summary || "";
+                if (confData?.rank) {
+                  out.regular.standing = `${confData.rank}° posto Western Conference${rec ? " · " + rec : ""}`;
+                } else if (rec) {
+                  out.regular.standing = `Western Conference · ${rec}`;
                 }
+
                 const nextEv = t.nextEvent?.[0];
                 if (nextEv) {
                   const dt = new Date(nextEv.date);
@@ -125,11 +116,10 @@ jobs:
                 const events = Array.isArray(schedJson.events) ? schedJson.events : [];
                 const completed = events
                   .filter(ev => ev.competitions?.[0]?.status?.type?.completed)
-                  .slice(-6)
+                  .slice(-8)
                   .reverse();
 
-                const matchesWithBox = [];
-                for (const ev of completed) {
+                out.regular.matches = completed.map(ev => {
                   const comp = ev.competitions[0];
                   const c0 = comp.competitors?.[0];
                   const c1 = comp.competitors?.[1];
@@ -139,17 +129,12 @@ jobs:
                   const s1 = c1?.score?.displayValue ?? c1?.score ?? "-";
                   const n0 = c0?.team?.shortDisplayName || c0?.team?.name || "Team A";
                   const n1 = c1?.team?.shortDisplayName || c1?.team?.name || "Team B";
-                  const boxscore = await getEspnBoxscore(ev.id);
-
-                  matchesWithBox.push({
+                  return {
                     id: `espn-lal-${ev.id}`,
                     won,
-                    text: `${formatDateShort(ev.date)} · ${n0} ${s0} - ${s1} ${n1}`,
-                    boxscore
-                  });
-                }
-
-                out.regular.matches = matchesWithBox;
+                    text: `${formatDateShort(ev.date)} · ${n0} ${s0} - ${s1} ${n1}`
+                  };
+                });
               }
             } catch (e) {}
 
