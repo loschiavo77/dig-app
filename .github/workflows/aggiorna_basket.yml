@@ -1,0 +1,180 @@
+name: Aggiorna dati Basket
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-basket:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch Lakers e Virtus Bologna (maschile) e scrivi basket.json
+        run: |
+          node -e '
+          const fs = require("fs");
+
+          function isMaleTeam(team) {
+            if (!team) return false;
+            const gender = String(team.strGender || "").toLowerCase();
+            if (gender === "female") return false;
+            const txt = `${team.strTeam || ""} ${team.strTeamAlternate || ""} ${team.strLeague || ""}`.toLowerCase();
+            return !["women", "ladies", "femminile"].some(k => txt.includes(k));
+          }
+
+          function formatDateShort(isoOrDate) {
+            if (!isoOrDate) return "--/--";
+            const d = new Date(isoOrDate);
+            if (Number.isNaN(d.getTime())) return String(isoOrDate).slice(5).split("-").reverse().join("/");
+            const dd = String(d.getDate()).padStart(2, "0");
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            return `${dd}/${mm}`;
+          }
+
+          async function getLakersFromEspn() {
+            const out = {
+              regular: {
+                standing: "2° posto Ovest · 26 Vittorie - 8 Sconfitte",
+                nextGame: "03/01 ore 02:00 CET @ Chicago Bulls",
+                matches: []
+              },
+              playoff: {
+                standing: "In attesa dei Playoff NBA 2027",
+                nextGame: "Da definire al termine della Regular Season",
+                matches: []
+              }
+            };
+
+            try {
+              const teamRes = await fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13");
+              if (teamRes.ok) {
+                const teamJson = await teamRes.json();
+                const t = teamJson.team || {};
+                const rec = t.record?.items?.[0]?.summary || "";
+                const standingSum = t.standingSummary || "";
+                if (rec || standingSum) {
+                  out.regular.standing = `${standingSum}${standingSum && rec ? " · " : ""}${rec}`.trim();
+                }
+                const nextEv = t.nextEvent?.[0];
+                if (nextEv) {
+                  const dt = new Date(nextEv.date);
+                  const datePart = formatDateShort(dt);
+                  const timePart = Number.isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" }) + " CET";
+                  out.regular.nextGame = `${datePart}${timePart ? " ore " + timePart : ""} · ${nextEv.shortName || nextEv.name}`;
+                }
+              }
+
+              const schedRes = await fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13/schedule");
+              if (schedRes.ok) {
+                const schedJson = await schedRes.json();
+                const events = Array.isArray(schedJson.events) ? schedJson.events : [];
+                const completed = events
+                  .filter(ev => ev.competitions?.[0]?.status?.type?.completed)
+                  .slice(-8)
+                  .reverse();
+
+                out.regular.matches = completed.map(ev => {
+                  const comp = ev.competitions[0];
+                  const c0 = comp.competitors?.[0];
+                  const c1 = comp.competitors?.[1];
+                  const lakersComp = (c0?.team?.id === "13") ? c0 : c1;
+                  const won = Boolean(lakersComp?.winner);
+                  const s0 = c0?.score?.displayValue ?? c0?.score ?? "-";
+                  const s1 = c1?.score?.displayValue ?? c1?.score ?? "-";
+                  const n0 = c0?.team?.shortDisplayName || c0?.team?.name || "Team A";
+                  const n1 = c1?.team?.shortDisplayName || c1?.team?.name || "Team B";
+                  return {
+                    id: `espn-lal-${ev.id}`,
+                    won,
+                    text: `${formatDateShort(ev.date)} · ${n0} ${s0} - ${s1} ${n1}`
+                  };
+                });
+              }
+            } catch (e) {}
+
+            return out;
+          }
+
+          async function getVirtusFromSportsDb() {
+            const out = {
+              eurolega: {
+                standing: "11° posto · 10 Vittorie - 10 Sconfitte",
+                nextGame: "08/01 ore 20:30 CET @ Saski Baskonia",
+                matches: []
+              },
+              lba: {
+                standing: "1° posto · 12 Vittorie - 1 Sconfitta (24 pt)",
+                nextGame: "03/01 ore 12:00 CET @ Napoli Basket",
+                matches: []
+              }
+            };
+
+            try {
+              const queries = ["Virtus Pallacanestro Bologna", "Virtus Bologna"];
+              let teamObj = null;
+              for (const q of queries) {
+                const r = await fetch(`https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=${encodeURIComponent(q)}`);
+                if (!r.ok) continue;
+                const j = await r.json();
+                const found = (j.teams || []).find(t => String(t.strSport || "").toLowerCase() === "basketball" && isMaleTeam(t));
+                if (found && found.idTeam) {
+                  teamObj = found;
+                  break;
+                }
+              }
+
+              if (teamObj) {
+                const lastRes = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=${encodeURIComponent(teamObj.idTeam)}`);
+                if (lastRes.ok) {
+                  const lastJson = await lastRes.json();
+                  const events = Array.isArray(lastJson.results) ? lastJson.results : [];
+                  events.forEach(ev => {
+                    if (!ev || !ev.idEvent) return;
+                    const hs = Number(ev.intHomeScore);
+                    const as = Number(ev.intAwayScore);
+                    if (Number.isNaN(hs) || Number.isNaN(as) || hs === as) return;
+                    const isHome = String(ev.idHomeTeam) === String(teamObj.idTeam) || String(ev.strHomeTeam || "").toLowerCase().includes("virtus");
+                    const won = isHome ? hs > as : as > hs;
+                    const bucket = String(ev.strLeague || "").toLowerCase().includes("euroleague") ? "eurolega" : "lba";
+                    out[bucket].matches.push({
+                      id: `sdb-vir-${ev.idEvent}`,
+                      won,
+                      text: `${formatDateShort(ev.dateEvent)} · ${ev.strHomeTeam} ${hs} - ${as} ${ev.strAwayTeam}`
+                    });
+                  });
+                }
+              }
+            } catch (e) {}
+
+            return out;
+          }
+
+          (async () => {
+            const [lakers, virtus] = await Promise.all([getLakersFromEspn(), getVirtusFromSportsDb()]);
+            const payload = {
+              updatedAt: new Date().toISOString(),
+              lakers,
+              virtus
+            };
+            fs.writeFileSync("basket.json", JSON.stringify(payload, null, 2) + "\n");
+          })();
+          '
+
+      - name: Commit basket.json se modificato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add basket.json
+          git diff --staged --quiet || git commit -m "Aggiorna basket.json automaticamente"
+          git push
