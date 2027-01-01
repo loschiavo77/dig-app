@@ -260,11 +260,11 @@
             <!-- SELETTORE SQUADRA -->
             <div class="flex bg-slate-950 rounded-lg p-1 border border-slate-800 text-xs font-bold gap-1 flex-shrink-0">
                 <button onclick="switchBasketTeam('lakers')" id="btn-basket-team-lakers" class="flex-1 py-1.5 px-2 rounded text-amber-300 bg-purple-950/70 border border-purple-700/60 flex items-center justify-center gap-1.5">
-                    <img src="lakers.png" alt="Lakers" class="w-4 h-4 object-contain">
+                    <img src="lakers.png" onerror="this.onerror=null;this.src='https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Los_Angeles_Lakers_logo.svg/1280px-Los_Angeles_Lakers_logo.svg.png';" alt="Lakers" class="w-4 h-4 object-contain">
                     <span>Lakers</span>
                 </button>
                 <button onclick="switchBasketTeam('virtus')" id="btn-basket-team-virtus" class="flex-1 py-1.5 px-2 rounded text-slate-400 flex items-center justify-center gap-1.5">
-                    <img src="virtus.png" alt="Virtus" class="w-4 h-4 object-contain">
+                    <img src="virtus.png" onerror="this.onerror=null;this.src='https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Virtus_Bologna_logo.svg/1280px-Virtus_Bologna_logo.svg.png';" alt="Virtus" class="w-4 h-4 object-contain">
                     <span>Virtus</span>
                 </button>
             </div>
@@ -273,7 +273,7 @@
             <div id="basket-team-lakers" class="basket-team-panel active">
                 <div class="flex items-center justify-between bg-slate-950/90 border border-purple-800/50 rounded-xl p-2.5">
                     <div class="flex items-center gap-2.5">
-                        <img src="lakers.png" alt="Logo Los Angeles Lakers" class="team-logo">
+                        <img src="lakers.png" onerror="this.onerror=null;this.src='https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Los_Angeles_Lakers_logo.svg/1280px-Los_Angeles_Lakers_logo.svg.png';" alt="Logo Los Angeles Lakers" class="team-logo">
                         <div>
                             <h3 class="text-sm font-black text-amber-300 leading-tight">Los Angeles Lakers</h3>
                             <span id="status-lakers" class="text-[10px] text-slate-400 font-mono">Pronto</span>
@@ -323,7 +323,7 @@
             <div id="basket-team-virtus" class="basket-team-panel">
                 <div class="flex items-center justify-between bg-slate-950/90 border border-slate-700/80 rounded-xl p-2.5">
                     <div class="flex items-center gap-2.5">
-                        <img src="virtus.png" alt="Logo Virtus Bologna" class="team-logo">
+                        <img src="virtus.png" onerror="this.onerror=null;this.src='https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Virtus_Bologna_logo.svg/1280px-Virtus_Bologna_logo.svg.png';" alt="Logo Virtus Bologna" class="team-logo">
                         <div>
                             <h3 class="text-sm font-black text-slate-100 leading-tight">Virtus Bologna</h3>
                             <span id="status-virtus" class="text-[10px] text-slate-400 font-mono">Pronto</span>
@@ -411,7 +411,7 @@
 
         let glossaryList = JSON.parse(localStorage.getItem('dig_glossary_list')) || [];
 
-        const BASKET_STORAGE_KEY = 'dig_basket_archive_v3';
+        const BASKET_STORAGE_KEY = 'dig_basket_archive_v4';
 
         const DEFAULT_BASKET_DATA = {
             lakers: {
@@ -419,11 +419,11 @@
                     standing: '2° posto Ovest · 25 Vittorie - 8 Sconfitte',
                     nextGame: '01/01 ore 02:00 CET vs New Orleans Pelicans',
                     matches: [
-                        { id: 'lal-33', won: true, text: '29/12 · Lakers 131 - 113 Rockets' },
-                        { id: 'lal-32', won: true, text: '27/12 · Lakers 110 - 98 Grizzlies' },
-                        { id: 'lal-31', won: false, text: '25/12 · Lakers 104 - 126 76ers' },
-                        { id: 'lal-30', won: false, text: '23/12 · Lakers 110 - 132 Nuggets' },
-                        { id: 'lal-29', won: true, text: '21/12 · Lakers 109 - 108 Pacers' }
+                        { id: 'lal-2912-rockets', won: true, text: '29/12 · Lakers 131 - 113 Rockets' },
+                        { id: 'lal-2712-grizzlies', won: true, text: '27/12 · Lakers 110 - 98 Grizzlies' },
+                        { id: 'lal-2512-76ers', won: false, text: '25/12 · Lakers 104 - 126 76ers' },
+                        { id: 'lal-2312-nuggets', won: false, text: '23/12 · Lakers 110 - 132 Nuggets' },
+                        { id: 'lal-2112-pacers', won: true, text: '21/12 · Lakers 109 - 108 Pacers' }
                     ]
                 },
                 playoff: {
@@ -434,10 +434,10 @@
             },
             virtus: {
                 eurolega: {
-                    standing: '11° posto · 10 Vittorie - 9 Sconfitte',
+                    standing: '11° posto · 10 Vittorie - 10 Sconfitte',
                     nextGame: '12/01 ore 20:30 CET vs Anadolu Efes',
                     matches: [
-                        { id: 'vir-el-19', won: true, text: '30/12 · Virtus Bologna vs Olimpia Milano' }
+                        { id: 'vir-el-20', won: false, text: '30/12 · Virtus Bologna 84 - 100 Olimpia Milano' }
                     ]
                 },
                 lba: {
@@ -461,6 +461,29 @@
             }
         };
 
+        function normalizeMatchTextKey(text) {
+            return String(text || '')
+                .toLowerCase()
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function deduplicateMatches(list) {
+            const seenIds = new Set();
+            const seenTexts = new Set();
+            const result = [];
+            (list || []).forEach(item => {
+                if (!item || !item.text) return;
+                const normText = normalizeMatchTextKey(item.text);
+                if (item.id && seenIds.has(item.id)) return;
+                if (seenTexts.has(normText)) return;
+                if (item.id) seenIds.add(item.id);
+                seenTexts.add(normText);
+                result.push(item);
+            });
+            return result.slice(0, 30);
+        }
+
         function loadBasketArchive() {
             try {
                 const raw = localStorage.getItem(BASKET_STORAGE_KEY);
@@ -471,12 +494,28 @@
                 const parsed = JSON.parse(raw);
                 return {
                     lakers: {
-                        regular: { ...DEFAULT_BASKET_DATA.lakers.regular, ...(parsed?.lakers?.regular || {}) },
-                        playoff: { ...DEFAULT_BASKET_DATA.lakers.playoff, ...(parsed?.lakers?.playoff || {}) }
+                        regular: {
+                            ...DEFAULT_BASKET_DATA.lakers.regular,
+                            ...(parsed?.lakers?.regular || {}),
+                            matches: deduplicateMatches(parsed?.lakers?.regular?.matches || DEFAULT_BASKET_DATA.lakers.regular.matches)
+                        },
+                        playoff: {
+                            ...DEFAULT_BASKET_DATA.lakers.playoff,
+                            ...(parsed?.lakers?.playoff || {}),
+                            matches: deduplicateMatches(parsed?.lakers?.playoff?.matches || [])
+                        }
                     },
                     virtus: {
-                        eurolega: { ...DEFAULT_BASKET_DATA.virtus.eurolega, ...(parsed?.virtus?.eurolega || {}) },
-                        lba: { ...DEFAULT_BASKET_DATA.virtus.lba, ...(parsed?.virtus?.lba || {}) }
+                        eurolega: {
+                            ...DEFAULT_BASKET_DATA.virtus.eurolega,
+                            ...(parsed?.virtus?.eurolega || {}),
+                            matches: deduplicateMatches(parsed?.virtus?.eurolega?.matches || DEFAULT_BASKET_DATA.virtus.eurolega.matches)
+                        },
+                        lba: {
+                            ...DEFAULT_BASKET_DATA.virtus.lba,
+                            ...(parsed?.virtus?.lba || {}),
+                            matches: deduplicateMatches(parsed?.virtus?.lba?.matches || DEFAULT_BASKET_DATA.virtus.lba.matches)
+                        }
                     }
                 };
             } catch (e) {
@@ -488,6 +527,14 @@
 
         function saveBasketArchive() {
             localStorage.setItem(BASKET_STORAGE_KEY, JSON.stringify(basketArchive));
+        }
+
+        function rimuoviMatchRaccolta(team, comp, index) {
+            const list = basketArchive?.[team]?.[comp]?.matches;
+            if (!Array.isArray(list)) return;
+            list.splice(index, 1);
+            saveBasketArchive();
+            renderBasketUI();
         }
 
         try {
@@ -583,13 +630,16 @@
                     if (matches.length === 0) {
                         listEl.innerHTML = `<li class="text-[11px] text-slate-500 italic">Nessuna partita in raccolta</li>`;
                     } else {
-                        listEl.innerHTML = matches.map(m => {
+                        listEl.innerHTML = matches.map((m, idx) => {
                             const badgeClass = m.won ? 'badge-w' : 'badge-l';
                             const badgeChar = m.won ? 'V' : 'P';
                             return `
-                                <li class="flex items-center gap-2 bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5 rounded-lg text-[11px]">
-                                    <span class="${badgeClass}">${badgeChar}</span>
-                                    <span class="font-mono text-slate-200 leading-snug">${m.text}</span>
+                                <li class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5 rounded-lg text-[11px]">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="${badgeClass}">${badgeChar}</span>
+                                        <span class="font-mono text-slate-200 leading-snug break-words">${m.text}</span>
+                                    </div>
+                                    <button onclick="rimuoviMatchRaccolta('${team}', '${comp}', ${idx})" title="Elimina" class="text-slate-400 hover:text-rose-400 font-bold px-1 flex-shrink-0">✕</button>
                                 </li>
                             `;
                         }).join('');
@@ -635,14 +685,7 @@
         }
 
         function mergeMatchesIntoCollection(existingList, newList) {
-            const map = new Map();
-            [...(newList || []), ...(existingList || [])].forEach(item => {
-                if (!item || !item.id) return;
-                if (!map.has(item.id)) {
-                    map.set(item.id, item);
-                }
-            });
-            return Array.from(map.values()).slice(0, 30);
+            return deduplicateMatches([...(newList || []), ...(existingList || [])]);
         }
 
         async function aggiornaSquadraBasket(team) {
