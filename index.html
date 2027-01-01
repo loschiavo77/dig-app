@@ -222,13 +222,13 @@
         </div>
     </div>
 
-    <!-- TAB BASKET: LAKERS & VIRTUS BOLOGNA -->
+    <!-- TAB BASKET: LAKERS & VIRTUS BOLOGNA (MASCHILE) -->
     <div id="tab-basket" class="tab-content justify-between">
         <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 flex flex-col h-[78vh] overflow-y-auto space-y-3">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2 flex-shrink-0 gap-2">
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">
-                        🏀 Basket — Lakers & Virtus
+                        🏀 Basket Maschile — Lakers & Virtus
                     </h3>
                     <span id="basket-api-status" class="text-[10px] text-slate-400 font-mono block">Pronto</span>
                 </div>
@@ -238,29 +238,40 @@
             </div>
 
             <!-- BLOCCO LOS ANGELES LAKERS -->
-            <div class="bg-slate-950/90 border border-purple-800/50 rounded-xl p-3 space-y-2.5">
+            <div class="bg-slate-950/90 border border-purple-800/50 rounded-xl p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
                     <div class="flex items-center gap-2.5">
                         <img src="lakers.png" alt="Logo Los Angeles Lakers" class="team-logo">
                         <div>
                             <h4 class="text-sm font-black text-amber-300 leading-tight">Los Angeles Lakers</h4>
-                            <span class="text-[10px] text-purple-300 uppercase tracking-wider font-bold">NBA</span>
+                            <span class="text-[10px] text-purple-300 uppercase tracking-wider font-bold">NBA · Maschile</span>
                         </div>
                     </div>
-                    <button onclick="apriRicercaBasket('Los Angeles Lakers risultati e classifica NBA')" class="bg-purple-900/50 hover:bg-purple-800/60 text-amber-300 border border-purple-700/60 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">
+                    <button onclick="apriRicercaBasket('Los Angeles Lakers standings schedule NBA')" class="bg-purple-900/50 hover:bg-purple-800/60 text-amber-300 border border-purple-700/60 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">
                         🔍 Cerca
                     </button>
                 </div>
 
-                <div>
-                    <label for="classifica-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Classifica / Record</label>
-                    <input id="classifica-lakers" type="text" placeholder="Es. 5° Ovest (22-11)" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="competizione-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Competizione</label>
+                        <input id="competizione-lakers" type="text" placeholder="Es. NBA West" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label for="classifica-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Posizione / Record</label>
+                        <input id="classifica-lakers" type="text" placeholder="Es. 2° (25-8)" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                    </div>
                 </div>
 
                 <div>
-                    <label for="risultato-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Aggiunta manuale</label>
+                    <label for="prossima-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Prossima partita (CET)</label>
+                    <input id="prossima-lakers" type="text" placeholder="Es. 01/01 02:00 @ Pelicans" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div>
+                    <label for="risultato-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Aggiunta manuale risultato</label>
                     <div class="flex gap-1.5">
-                        <input id="risultato-lakers" type="text" placeholder="Es. Lakers 114 - 108 Suns" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                        <input id="risultato-lakers" type="text" placeholder="Es. Lakers 131 - 113 Rockets" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
                         <button onclick="salvaPartita('lakers')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded text-xs">
                             Salva
                         </button>
@@ -270,30 +281,41 @@
                 <ul id="lista-lakers" class="space-y-1 text-xs text-slate-300 pt-1"></ul>
             </div>
 
-            <!-- BLOCCO VIRTUS BOLOGNA -->
-            <div class="bg-slate-950/90 border border-slate-700/80 rounded-xl p-3 space-y-2.5">
+            <!-- BLOCCO VIRTUS BOLOGNA MASCHILE -->
+            <div class="bg-slate-950/90 border border-slate-700/80 rounded-xl p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
                     <div class="flex items-center gap-2.5">
                         <img src="virtus.png" alt="Logo Virtus Bologna" class="team-logo">
                         <div>
                             <h4 class="text-sm font-black text-slate-100 leading-tight">Virtus Bologna</h4>
-                            <span class="text-[10px] text-red-400 uppercase tracking-wider font-bold">V Nere</span>
+                            <span class="text-[10px] text-red-400 uppercase tracking-wider font-bold">LBA / EuroLeague · Maschile</span>
                         </div>
                     </div>
-                    <button onclick="apriRicercaBasket('Virtus Bologna risultati e classifica')" class="bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">
+                    <button onclick="apriRicercaBasket('Virtus Pallacanestro Bologna classifica risultati')" class="bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">
                         🔍 Cerca
                     </button>
                 </div>
 
-                <div>
-                    <label for="classifica-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Classifica / Record</label>
-                    <input id="classifica-virtus" type="text" placeholder="Es. 2° posto (10-3)" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="competizione-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Competizione</label>
+                        <input id="competizione-virtus" type="text" placeholder="Es. LBA / EuroLeague" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
+                    </div>
+                    <div>
+                        <label for="classifica-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Posizione / Record</label>
+                        <input id="classifica-virtus" type="text" placeholder="Es. 1° LBA · 11° EL" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
+                    </div>
                 </div>
 
                 <div>
-                    <label for="risultato-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Aggiunta manuale</label>
+                    <label for="prossima-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Prossima partita (CET)</label>
+                    <input id="prossima-virtus" type="text" placeholder="Es. 03/01 12:00 @ Napoli (LBA)" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
+                </div>
+
+                <div>
+                    <label for="risultato-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Aggiunta manuale risultato</label>
                     <div class="flex gap-1.5">
-                        <input id="risultato-virtus" type="text" placeholder="Es. Virtus 86 - 79 Milano" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
+                        <input id="risultato-virtus" type="text" placeholder="Es. Virtus 109 - 104 Tortona" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
                         <button onclick="salvaPartita('virtus')" class="bg-red-500 hover:bg-red-400 text-white font-bold px-3 py-1.5 rounded text-xs">
                             Salva
                         </button>
@@ -341,13 +363,19 @@
         let glossaryList = JSON.parse(localStorage.getItem('dig_glossary_list')) || [];
 
         const BASKET_KEYS = {
-            lakers: 'dig_basket_lakers_v1',
-            virtus: 'dig_basket_virtus_v1'
+            lakers: 'dig_basket_lakers_v2',
+            virtus: 'dig_basket_virtus_v2'
         };
 
         const BASKET_TEAMS_CONFIG = {
-            lakers: { queries: ['Los Angeles Lakers'] },
-            virtus: { queries: ['Virtus Bologna', 'Virtus Segafredo Bologna'] }
+            lakers: {
+                queries: ['Los Angeles Lakers'],
+                excludeKeywords: ['women', 'ladies', 'femminile']
+            },
+            virtus: {
+                queries: ['Virtus Pallacanestro Bologna', 'Virtus Bologna'],
+                excludeKeywords: ['women', 'ladies', 'femminile', 'segafredo femminile']
+            }
         };
 
         try {
@@ -640,49 +668,67 @@
             });
         }
 
-        // SEZIONE BASKET: LAKERS & VIRTUS BOLOGNA
-        function caricaSquadraBasket(team) {
+        // SEZIONE BASKET MASCHILE: LAKERS & VIRTUS BOLOGNA
+        function getBasketData(team) {
             const raw = localStorage.getItem(BASKET_KEYS[team]);
-            const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
-            const inputClassifica = document.getElementById(`classifica-${team}`);
-            if (inputClassifica) inputClassifica.value = data.classifica || '';
-            renderPartiteBasket(team, data.partite || []);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return {
+                competizione: parsed.competizione || '',
+                classifica: parsed.classifica || '',
+                prossima: parsed.prossima || '',
+                partite: Array.isArray(parsed.partite) ? parsed.partite : []
+            };
         }
 
-        function salvaClassificaBasket(team) {
-            const inputClassifica = document.getElementById(`classifica-${team}`);
-            if (!inputClassifica) return;
-            const raw = localStorage.getItem(BASKET_KEYS[team]);
-            const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
-            data.classifica = inputClassifica.value.trim();
-            localStorage.setItem(BASKET_KEYS[team], JSON.stringify(data));
+        function setBasketData(team, nextData) {
+            localStorage.setItem(BASKET_KEYS[team], JSON.stringify(nextData));
+        }
+
+        function caricaSquadraBasket(team) {
+            const data = getBasketData(team);
+            const elComp = document.getElementById(`competizione-${team}`);
+            const elClass = document.getElementById(`classifica-${team}`);
+            const elNext = document.getElementById(`prossima-${team}`);
+
+            if (elComp) elComp.value = data.competizione;
+            if (elClass) elClass.value = data.classifica;
+            if (elNext) elNext.value = data.prossima;
+            renderPartiteBasket(team, data.partite);
+        }
+
+        function salvaCampiBasket(team) {
+            const data = getBasketData(team);
+            const elComp = document.getElementById(`competizione-${team}`);
+            const elClass = document.getElementById(`classifica-${team}`);
+            const elNext = document.getElementById(`prossima-${team}`);
+
+            if (elComp) data.competizione = elComp.value.trim();
+            if (elClass) data.classifica = elClass.value.trim();
+            if (elNext) data.prossima = elNext.value.trim();
+            setBasketData(team, data);
         }
 
         function salvaPartita(team) {
+            salvaCampiBasket(team);
             const inputRis = document.getElementById(`risultato-${team}`);
             if (!inputRis) return;
             const testo = inputRis.value.trim();
             if (!testo) return;
 
-            const raw = localStorage.getItem(BASKET_KEYS[team]);
-            const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
-            const inputClassifica = document.getElementById(`classifica-${team}`);
-            if (inputClassifica) data.classifica = inputClassifica.value.trim();
-
+            const data = getBasketData(team);
             const oggi = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
             data.partite.unshift(`${oggi} — ${testo}`);
             data.partite = data.partite.slice(0, 15);
 
-            localStorage.setItem(BASKET_KEYS[team], JSON.stringify(data));
+            setBasketData(team, data);
             inputRis.value = '';
             renderPartiteBasket(team, data.partite);
         }
 
         function rimuoviPartitaBasket(team, index) {
-            const raw = localStorage.getItem(BASKET_KEYS[team]);
-            const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
+            const data = getBasketData(team);
             data.partite.splice(index, 1);
-            localStorage.setItem(BASKET_KEYS[team], JSON.stringify(data));
+            setBasketData(team, data);
             renderPartiteBasket(team, data.partite);
         }
 
@@ -701,7 +747,19 @@
             `).join('');
         }
 
-        async function recuperaUltimePartiteDaAPI(teamKey) {
+        function isSquadraMaschileValida(teamObj, excludeKeywords) {
+            if (!teamObj) return false;
+            const sport = (teamObj.strSport || '').toLowerCase();
+            if (sport && sport !== 'basketball') return false;
+
+            const gender = (teamObj.strGender || '').toLowerCase();
+            if (gender === 'female') return false;
+
+            const nome = `${teamObj.strTeam || ''} ${teamObj.strTeamAlternate || ''} ${teamObj.strLeague || ''}`.toLowerCase();
+            return !excludeKeywords.some(kw => nome.includes(kw));
+        }
+
+        async function recuperaDatiBasketDaAPI(teamKey) {
             const cfg = BASKET_TEAMS_CONFIG[teamKey];
             if (!cfg) return null;
 
@@ -710,32 +768,52 @@
                     const searchRes = await fetch(`https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=${encodeURIComponent(nomeSquadra)}`);
                     if (!searchRes.ok) continue;
                     const searchData = await searchRes.json();
-                    const teamObj = searchData && Array.isArray(searchData.teams)
-                        ? searchData.teams.find(t => (t.strSport || '').toLowerCase() === 'basketball') || searchData.teams[0]
-                        : null;
+                    const candidates = Array.isArray(searchData.teams) ? searchData.teams : [];
+                    const teamObj = candidates.find(t => isSquadraMaschileValida(t, cfg.excludeKeywords));
 
                     if (!teamObj || !teamObj.idTeam) continue;
 
-                    const lastRes = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=${encodeURIComponent(teamObj.idTeam)}`);
-                    if (!lastRes.ok) continue;
-                    const lastData = await lastRes.json();
-                    const events = Array.isArray(lastData.results) ? lastData.results : [];
+                    const [lastRes, nextRes] = await Promise.allSettled([
+                        fetch(`https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=${encodeURIComponent(teamObj.idTeam)}`),
+                        fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsnext.php?id=${encodeURIComponent(teamObj.idTeam)}`)
+                    ]);
 
-                    const formattate = events
-                        .filter(ev => ev && ev.strEvent)
-                        .slice(0, 5)
-                        .map(ev => {
-                            const dataParte = ev.dateEvent ? ev.dateEvent.slice(5).split('-').reverse().join('/') : '--/--';
-                            const scoreHome = ev.intHomeScore ?? '-';
-                            const scoreAway = ev.intAwayScore ?? '-';
-                            return `${dataParte} — ${ev.strHomeTeam} ${scoreHome} - ${scoreAway} ${ev.strAwayTeam}`;
-                        });
-
-                    if (formattate.length > 0) {
-                        return formattate;
+                    let partite = [];
+                    if (lastRes.status === 'fulfilled' && lastRes.value.ok) {
+                        const lastData = await lastRes.value.json();
+                        const events = Array.isArray(lastData.results) ? lastData.results : [];
+                        partite = events
+                            .filter(ev => ev && ev.strEvent)
+                            .slice(0, 5)
+                            .map(ev => {
+                                const dataParte = ev.dateEvent ? ev.dateEvent.slice(5).split('-').reverse().join('/') : '--/--';
+                                const lega = ev.strLeague ? ` [${ev.strLeague}]` : '';
+                                const scoreHome = ev.intHomeScore ?? '-';
+                                const scoreAway = ev.intAwayScore ?? '-';
+                                return `${dataParte}${lega} — ${ev.strHomeTeam} ${scoreHome} - ${scoreAway} ${ev.strAwayTeam}`;
+                            });
                     }
+
+                    let prossimaPartita = '';
+                    if (nextRes.status === 'fulfilled' && nextRes.value.ok) {
+                        const nextData = await nextRes.value.json();
+                        const nextEvents = Array.isArray(nextData.events) ? nextData.events : [];
+                        const ev = nextEvents[0];
+                        if (ev && ev.strEvent) {
+                            const dataParte = ev.dateEvent ? ev.dateEvent.slice(5).split('-').reverse().join('/') : '--/--';
+                            const oraParte = ev.strTime ? ev.strTime.slice(0, 5) : '';
+                            const lega = ev.strLeague ? ` (${ev.strLeague})` : '';
+                            prossimaPartita = `${dataParte}${oraParte ? ' ' + oraParte : ''} — ${ev.strEvent}${lega}`;
+                        }
+                    }
+
+                    return {
+                        competizione: teamObj.strLeague || '',
+                        prossima: prossimaPartita,
+                        partite
+                    };
                 } catch (e) {
-                    // Prova query successiva o fallback
+                    // Prova query successiva
                 }
             }
             return null;
@@ -745,19 +823,25 @@
             const statusEl = document.getElementById('basket-api-status');
             const btnEl = document.getElementById('btn-aggiorna-basket');
             if (btnEl) btnEl.disabled = true;
-            if (statusEl) statusEl.textContent = 'Aggiornamento in corso...';
+            if (statusEl) statusEl.textContent = 'Aggiornamento maschile...';
 
             let aggiornate = 0;
 
             for (const team of ['lakers', 'virtus']) {
-                const nuovePartite = await recuperaUltimePartiteDaAPI(team);
-                if (nuovePartite && nuovePartite.length > 0) {
-                    const raw = localStorage.getItem(BASKET_KEYS[team]);
-                    const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
-                    const esistenti = Array.isArray(data.partite) ? data.partite : [];
-                    data.partite = [...new Set([...nuovePartite, ...esistenti])].slice(0, 15);
-                    localStorage.setItem(BASKET_KEYS[team], JSON.stringify(data));
-                    renderPartiteBasket(team, data.partite);
+                const apiRes = await recuperaDatiBasketDaAPI(team);
+                if (apiRes) {
+                    const data = getBasketData(team);
+                    if (apiRes.competizione && !data.competizione) {
+                        data.competizione = apiRes.competizione;
+                    }
+                    if (apiRes.prossima) {
+                        data.prossima = apiRes.prossima;
+                    }
+                    if (Array.isArray(apiRes.partite) && apiRes.partite.length > 0) {
+                        data.partite = [...new Set([...apiRes.partite, ...data.partite])].slice(0, 15);
+                    }
+                    setBasketData(team, data);
+                    caricaSquadraBasket(team);
                     aggiornate++;
                 }
             }
@@ -995,11 +1079,13 @@
             renderGlossary();
             ['lakers', 'virtus'].forEach(team => {
                 caricaSquadraBasket(team);
-                const inputClassifica = document.getElementById(`classifica-${team}`);
-                if (inputClassifica) {
-                    inputClassifica.addEventListener('change', () => salvaClassificaBasket(team));
-                    inputClassifica.addEventListener('blur', () => salvaClassificaBasket(team));
-                }
+                ['competizione', 'classifica', 'prossima'].forEach(campo => {
+                    const el = document.getElementById(`${campo}-${team}`);
+                    if (el) {
+                        el.addEventListener('change', () => salvaCampiBasket(team));
+                        el.addEventListener('blur', () => salvaCampiBasket(team));
+                    }
+                });
             });
             updateTimers();
             if (bgHistory.length > 0) {
