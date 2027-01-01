@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Fetch Lakers e Virtus Bologna (maschile) e scrivi basket.json
+      - name: Fetch Lakers (con tabellino) e Virtus Bologna (maschile)
         run: |
           node -e '
           const fs = require("fs");
@@ -40,6 +40,50 @@ jobs:
             const dd = String(d.getDate()).padStart(2, "0");
             const mm = String(d.getMonth() + 1).padStart(2, "0");
             return `${dd}/${mm}`;
+          }
+
+          async function getEspnBoxscore(eventId) {
+            try {
+              const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${encodeURIComponent(eventId)}`);
+              if (!res.ok) return [];
+              const json = await res.json();
+              const playersBlock = json.boxscore?.players || [];
+              const rows = [];
+
+              playersBlock.forEach(teamBlock => {
+                const teamAbbr = teamBlock.team?.abbreviation || "";
+                const statGroup = teamBlock.statistics?.[0];
+                const labels = statGroup?.labels || [];
+                const athletes = statGroup?.athletes || [];
+
+                const ptsIdx = labels.findIndex(l => l === "PTS");
+                const rebIdx = labels.findIndex(l => l === "REB");
+                const astIdx = labels.findIndex(l => l === "AST");
+                const minIdx = labels.findIndex(l => l === "MIN");
+
+                athletes.forEach(a => {
+                  if (a.didNotPlay) return;
+                  const stats = a.stats || [];
+                  const pts = ptsIdx >= 0 ? (stats[ptsIdx] || "0") : "0";
+                  const reb = rebIdx >= 0 ? (stats[rebIdx] || "0") : "0";
+                  const ast = astIdx >= 0 ? (stats[astIdx] || "0") : "0";
+                  const min = minIdx >= 0 ? (stats[minIdx] || "-") : "-";
+                  rows.push({
+                    team: teamAbbr,
+                    name: a.athlete?.shortName || a.athlete?.displayName || "Giocatore",
+                    min,
+                    pts: Number(pts) || 0,
+                    ptsDisplay: pts,
+                    reb,
+                    ast
+                  });
+                });
+              });
+
+              return rows.sort((a, b) => b.pts - a.pts).slice(0, 14);
+            } catch (e) {
+              return [];
+            }
           }
 
           async function getLakersFromEspn() {
@@ -81,10 +125,11 @@ jobs:
                 const events = Array.isArray(schedJson.events) ? schedJson.events : [];
                 const completed = events
                   .filter(ev => ev.competitions?.[0]?.status?.type?.completed)
-                  .slice(-8)
+                  .slice(-6)
                   .reverse();
 
-                out.regular.matches = completed.map(ev => {
+                const matchesWithBox = [];
+                for (const ev of completed) {
                   const comp = ev.competitions[0];
                   const c0 = comp.competitors?.[0];
                   const c1 = comp.competitors?.[1];
@@ -94,12 +139,17 @@ jobs:
                   const s1 = c1?.score?.displayValue ?? c1?.score ?? "-";
                   const n0 = c0?.team?.shortDisplayName || c0?.team?.name || "Team A";
                   const n1 = c1?.team?.shortDisplayName || c1?.team?.name || "Team B";
-                  return {
+                  const boxscore = await getEspnBoxscore(ev.id);
+
+                  matchesWithBox.push({
                     id: `espn-lal-${ev.id}`,
                     won,
-                    text: `${formatDateShort(ev.date)} · ${n0} ${s0} - ${s1} ${n1}`
-                  };
-                });
+                    text: `${formatDateShort(ev.date)} · ${n0} ${s0} - ${s1} ${n1}`,
+                    boxscore
+                  });
+                }
+
+                out.regular.matches = matchesWithBox;
               }
             } catch (e) {}
 
