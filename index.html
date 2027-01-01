@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -225,11 +225,16 @@
     <!-- TAB BASKET: LAKERS & VIRTUS BOLOGNA -->
     <div id="tab-basket" class="tab-content justify-between">
         <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 flex flex-col h-[78vh] overflow-y-auto space-y-3">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2 flex-shrink-0">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">
-                    🏀 Basket — Lakers & Virtus Bologna
-                </h3>
-                <span class="text-[10px] text-slate-500 font-mono">Locale</span>
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2 flex-shrink-0 gap-2">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                        🏀 Basket — Lakers & Virtus
+                    </h3>
+                    <span id="basket-api-status" class="text-[10px] text-slate-400 font-mono block">Pronto</span>
+                </div>
+                <button id="btn-aggiorna-basket" onclick="aggiornaRisultatiBasketAPI()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-2.5 py-1.5 rounded-lg text-[10px] whitespace-nowrap">
+                    🔄 Aggiorna risultati
+                </button>
             </div>
 
             <!-- BLOCCO LOS ANGELES LAKERS -->
@@ -253,7 +258,7 @@
                 </div>
 
                 <div>
-                    <label for="risultato-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Nuovo risultato</label>
+                    <label for="risultato-lakers" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Aggiunta manuale</label>
                     <div class="flex gap-1.5">
                         <input id="risultato-lakers" type="text" placeholder="Es. Lakers 114 - 108 Suns" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
                         <button onclick="salvaPartita('lakers')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded text-xs">
@@ -286,7 +291,7 @@
                 </div>
 
                 <div>
-                    <label for="risultato-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Nuovo risultato</label>
+                    <label for="risultato-virtus" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Aggiunta manuale</label>
                     <div class="flex gap-1.5">
                         <input id="risultato-virtus" type="text" placeholder="Es. Virtus 86 - 79 Milano" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-red-400">
                         <button onclick="salvaPartita('virtus')" class="bg-red-500 hover:bg-red-400 text-white font-bold px-3 py-1.5 rounded text-xs">
@@ -338,6 +343,11 @@
         const BASKET_KEYS = {
             lakers: 'dig_basket_lakers_v1',
             virtus: 'dig_basket_virtus_v1'
+        };
+
+        const BASKET_TEAMS_CONFIG = {
+            lakers: { queries: ['Los Angeles Lakers'] },
+            virtus: { queries: ['Virtus Bologna', 'Virtus Segafredo Bologna'] }
         };
 
         try {
@@ -689,6 +699,79 @@
                     <button onclick="rimuoviPartitaBasket('${team}', ${idx})" class="text-red-400 font-bold px-1.5">✕</button>
                 </li>
             `).join('');
+        }
+
+        async function recuperaUltimePartiteDaAPI(teamKey) {
+            const cfg = BASKET_TEAMS_CONFIG[teamKey];
+            if (!cfg) return null;
+
+            for (const nomeSquadra of cfg.queries) {
+                try {
+                    const searchRes = await fetch(`https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=${encodeURIComponent(nomeSquadra)}`);
+                    if (!searchRes.ok) continue;
+                    const searchData = await searchRes.json();
+                    const teamObj = searchData && Array.isArray(searchData.teams)
+                        ? searchData.teams.find(t => (t.strSport || '').toLowerCase() === 'basketball') || searchData.teams[0]
+                        : null;
+
+                    if (!teamObj || !teamObj.idTeam) continue;
+
+                    const lastRes = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=${encodeURIComponent(teamObj.idTeam)}`);
+                    if (!lastRes.ok) continue;
+                    const lastData = await lastRes.json();
+                    const events = Array.isArray(lastData.results) ? lastData.results : [];
+
+                    const formattate = events
+                        .filter(ev => ev && ev.strEvent)
+                        .slice(0, 5)
+                        .map(ev => {
+                            const dataParte = ev.dateEvent ? ev.dateEvent.slice(5).split('-').reverse().join('/') : '--/--';
+                            const scoreHome = ev.intHomeScore ?? '-';
+                            const scoreAway = ev.intAwayScore ?? '-';
+                            return `${dataParte} — ${ev.strHomeTeam} ${scoreHome} - ${scoreAway} ${ev.strAwayTeam}`;
+                        });
+
+                    if (formattate.length > 0) {
+                        return formattate;
+                    }
+                } catch (e) {
+                    // Prova query successiva o fallback
+                }
+            }
+            return null;
+        }
+
+        async function aggiornaRisultatiBasketAPI() {
+            const statusEl = document.getElementById('basket-api-status');
+            const btnEl = document.getElementById('btn-aggiorna-basket');
+            if (btnEl) btnEl.disabled = true;
+            if (statusEl) statusEl.textContent = 'Aggiornamento in corso...';
+
+            let aggiornate = 0;
+
+            for (const team of ['lakers', 'virtus']) {
+                const nuovePartite = await recuperaUltimePartiteDaAPI(team);
+                if (nuovePartite && nuovePartite.length > 0) {
+                    const raw = localStorage.getItem(BASKET_KEYS[team]);
+                    const data = raw ? JSON.parse(raw) : { classifica: '', partite: [] };
+                    const esistenti = Array.isArray(data.partite) ? data.partite : [];
+                    data.partite = [...new Set([...nuovePartite, ...esistenti])].slice(0, 15);
+                    localStorage.setItem(BASKET_KEYS[team], JSON.stringify(data));
+                    renderPartiteBasket(team, data.partite);
+                    aggiornate++;
+                }
+            }
+
+            if (statusEl) {
+                if (aggiornate > 0) {
+                    const ora = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                    statusEl.textContent = `Aggiornato alle ${ora}`;
+                } else {
+                    statusEl.textContent = 'API non disponibile / nessun dato';
+                }
+            }
+
+            if (btnEl) btnEl.disabled = false;
         }
 
         function apriRicercaBasket(query) {
