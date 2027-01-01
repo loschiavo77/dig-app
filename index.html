@@ -293,13 +293,13 @@
                 <!-- LAKERS REGULAR SEASON -->
                 <div id="panel-lakers-regular" class="basket-comp-panel active">
                     <div class="bg-amber-950/25 border-2 border-amber-400/70 rounded-xl p-2.5">
-                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-300">Posizione & Record Vittorie · NBA West</div>
+                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-300">Posizione Conference & Record · NBA West</div>
                         <div id="standing-lakers-regular" class="text-base font-black text-white mt-0.5">--</div>
                         <div id="next-lakers-regular" class="text-[11px] text-slate-300 font-mono mt-1">Prossima: --</div>
                     </div>
 
                     <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
-                        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-2">Raccolta Partite · Regular Season (tocca per tabellino)</div>
+                        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-2">Raccolta Partite · Regular Season (tocca per tabellino LAL)</div>
                         <ul id="list-lakers-regular" class="space-y-1.5"></ul>
                     </div>
                 </div>
@@ -307,13 +307,13 @@
                 <!-- LAKERS PLAYOFF -->
                 <div id="panel-lakers-playoff" class="basket-comp-panel">
                     <div class="bg-amber-950/25 border-2 border-amber-400/70 rounded-xl p-2.5">
-                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-300">Posizione & Record Vittorie · NBA Playoff</div>
+                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-300">Posizione Conference & Record · NBA Playoff</div>
                         <div id="standing-lakers-playoff" class="text-base font-black text-white mt-0.5">--</div>
                         <div id="next-lakers-playoff" class="text-[11px] text-slate-300 font-mono mt-1">Prossima: --</div>
                     </div>
 
                     <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
-                        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-2">Raccolta Partite · Playoff (tocca per tabellino)</div>
+                        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-2">Raccolta Partite · Playoff (tocca per tabellino LAL)</div>
                         <ul id="list-lakers-playoff" class="space-y-1.5"></ul>
                     </div>
                 </div>
@@ -376,7 +376,7 @@
         <div class="bg-slate-950 border border-purple-700/70 rounded-xl p-3 w-full max-w-md max-h-[75vh] flex flex-col space-y-2">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
                 <div>
-                    <div class="text-[10px] uppercase font-bold text-amber-300">Tabellino Lakers</div>
+                    <div class="text-[10px] uppercase font-bold text-amber-300">Tabellino Lakers (LAL)</div>
                     <h4 id="boxscore-modal-title" class="text-xs font-black text-white">--</h4>
                 </div>
                 <button onclick="chiudiBoxscoreLakers()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-2.5 py-1 rounded">✕</button>
@@ -443,7 +443,7 @@
         const DEFAULT_BASKET_DATA = {
             lakers: {
                 regular: {
-                    standing: '2° posto Ovest · 26 Vittorie - 8 Sconfitte',
+                    standing: '2° posto Western Conference · 26-8',
                     nextGame: '03/01 ore 02:00 CET @ Chicago Bulls',
                     matches: [
                         { id: 'lal-0101-pelicans', won: true, text: '01/01 · Lakers 116 - 111 Pelicans', boxscore: [] },
@@ -564,9 +564,10 @@
                 if (!item || !item.text) return;
                 const key = item.id || normalizeMatchTextKey(item.text);
                 const prev = existingMap.get(key);
-                const mergedBox = (Array.isArray(item.boxscore) && item.boxscore.length > 0)
+                const rawBox = (Array.isArray(item.boxscore) && item.boxscore.length > 0)
                     ? item.boxscore
                     : (prev?.boxscore || []);
+                const mergedBox = rawBox.filter(r => !r.team || String(r.team).toUpperCase() === 'LAL');
                 existingMap.set(key, { ...prev, ...item, boxscore: mergedBox });
             });
 
@@ -582,7 +583,9 @@
             const modalEl = document.getElementById('lakers-boxscore-modal');
 
             if (titleEl) titleEl.textContent = match.text;
-            const rows = Array.isArray(match.boxscore) ? match.boxscore : [];
+            const rows = (Array.isArray(match.boxscore) ? match.boxscore : []).filter(
+                r => !r.team || String(r.team).toUpperCase() === 'LAL'
+            );
 
             if (bodyEl) {
                 if (rows.length === 0) {
@@ -590,7 +593,7 @@
                 } else {
                     bodyEl.innerHTML = rows.map(r => `
                         <tr class="hover:bg-slate-900/60">
-                            <td class="p-1.5 text-slate-100">${r.name} <span class="text-[9px] text-slate-400">${r.team || ''}</span></td>
+                            <td class="p-1.5 text-slate-100">${r.name}</td>
                             <td class="p-1.5 text-right text-slate-300">${r.min ?? '-'}</td>
                             <td class="p-1.5 text-right font-bold text-amber-300">${r.ptsDisplay ?? r.pts ?? 0}</td>
                             <td class="p-1.5 text-right text-slate-200">${r.reb ?? 0}</td>
@@ -651,11 +654,12 @@
                 saveBasketArchive();
                 renderBasketUI();
 
-                const ora = remote.updatedAt
+                const oraControllo = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                const oraDato = remote.updatedAt
                     ? new Date(remote.updatedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
-                    : new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                    : oraControllo;
 
-                if (statusEl) statusEl.textContent = `Aggiornato alle ${ora}`;
+                if (statusEl) statusEl.textContent = `Controllato ${oraControllo} · Dati ${oraDato}`;
             } catch (e) {
                 if (statusEl) statusEl.textContent = 'Errore lettura basket.json';
             } finally {
