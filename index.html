@@ -416,14 +416,14 @@
         const DEFAULT_BASKET_DATA = {
             lakers: {
                 regular: {
-                    standing: '2° posto Ovest · 25 Vittorie - 8 Sconfitte',
-                    nextGame: '01/01 ore 02:00 CET vs New Orleans Pelicans',
+                    standing: '2° posto Ovest · 26 Vittorie - 8 Sconfitte',
+                    nextGame: '03/01 ore 02:00 CET @ Chicago Bulls',
                     matches: [
+                        { id: 'lal-0101-pelicans', won: true, text: '01/01 · Lakers 116 - 111 Pelicans' },
                         { id: 'lal-2912-rockets', won: true, text: '29/12 · Lakers 131 - 113 Rockets' },
                         { id: 'lal-2712-grizzlies', won: true, text: '27/12 · Lakers 110 - 98 Grizzlies' },
                         { id: 'lal-2512-76ers', won: false, text: '25/12 · Lakers 104 - 126 76ers' },
-                        { id: 'lal-2312-nuggets', won: false, text: '23/12 · Lakers 110 - 132 Nuggets' },
-                        { id: 'lal-2112-pacers', won: true, text: '21/12 · Lakers 109 - 108 Pacers' }
+                        { id: 'lal-2312-nuggets', won: false, text: '23/12 · Lakers 110 - 132 Nuggets' }
                     ]
                 },
                 playoff: {
@@ -435,7 +435,7 @@
             virtus: {
                 eurolega: {
                     standing: '11° posto · 10 Vittorie - 10 Sconfitte',
-                    nextGame: '12/01 ore 20:30 CET vs Anadolu Efes',
+                    nextGame: '08/01 ore 20:30 CET @ Saski Baskonia',
                     matches: [
                         { id: 'vir-el-20', won: false, text: '30/12 · Virtus Bologna 84 - 100 Olimpia Milano' }
                     ]
@@ -447,17 +447,6 @@
                         { id: 'vir-lba-13', won: true, text: 'LBA · Virtus Bologna 109 - 104 Tortona' }
                     ]
                 }
-            }
-        };
-
-        const BASKET_API_CONFIG = {
-            lakers: {
-                queries: ['Los Angeles Lakers'],
-                excludeKeywords: ['women', 'ladies', 'femminile']
-            },
-            virtus: {
-                queries: ['Virtus Pallacanestro Bologna', 'Virtus Bologna'],
-                excludeKeywords: ['women', 'ladies', 'femminile', 'segafredo femminile']
             }
         };
 
@@ -535,6 +524,59 @@
             list.splice(index, 1);
             saveBasketArchive();
             renderBasketUI();
+        }
+
+        function mergeMatchesIntoCollection(existingList, newList) {
+            return deduplicateMatches([...(newList || []), ...(existingList || [])]);
+        }
+
+        async function aggiornaSquadraBasket(team) {
+            const statusEl = document.getElementById(`status-${team}`);
+            const btnEl = document.getElementById(`btn-aggiorna-${team}`);
+            if (btnEl) btnEl.disabled = true;
+            if (statusEl) statusEl.textContent = 'Aggiornamento...';
+
+            try {
+                const res = await fetch(`basket.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error('basket.json non trovato');
+
+                const remote = await res.json();
+                const teamRemote = remote && remote[team];
+                if (!teamRemote) throw new Error('Dati squadra mancanti');
+
+                const comps = team === 'lakers' ? ['regular', 'playoff'] : ['eurolega', 'lba'];
+
+                comps.forEach(comp => {
+                    const rComp = teamRemote[comp];
+                    if (!rComp) return;
+
+                    if (rComp.standing) {
+                        basketArchive[team][comp].standing = rComp.standing;
+                    }
+                    if (rComp.nextGame) {
+                        basketArchive[team][comp].nextGame = rComp.nextGame;
+                    }
+                    if (Array.isArray(rComp.matches) && rComp.matches.length > 0) {
+                        basketArchive[team][comp].matches = mergeMatchesIntoCollection(
+                            basketArchive[team][comp].matches,
+                            rComp.matches
+                        );
+                    }
+                });
+
+                saveBasketArchive();
+                renderBasketUI();
+
+                const ora = remote.updatedAt
+                    ? new Date(remote.updatedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+                    : new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+                if (statusEl) statusEl.textContent = `Aggiornato alle ${ora}`;
+            } catch (e) {
+                if (statusEl) statusEl.textContent = 'Errore lettura basket.json';
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
         }
 
         try {
@@ -648,145 +690,6 @@
             });
         }
 
-        function isSquadraMaschileValida(teamObj, excludeKeywords) {
-            if (!teamObj) return false;
-            const sport = (teamObj.strSport || '').toLowerCase();
-            if (sport && sport !== 'basketball') return false;
-
-            const gender = (teamObj.strGender || '').toLowerCase();
-            if (gender === 'female') return false;
-
-            const nome = `${teamObj.strTeam || ''} ${teamObj.strTeamAlternate || ''} ${teamObj.strLeague || ''}`.toLowerCase();
-            return !excludeKeywords.some(kw => nome.includes(kw));
-        }
-
-        function detectVirtusBucket(leagueName) {
-            const l = (leagueName || '').toLowerCase();
-            if (l.includes('euroleague') || l.includes('eurolega')) return 'eurolega';
-            return 'lba';
-        }
-
-        function detectLakersBucket(eventObj) {
-            const round = `${eventObj?.strEvent || ''} ${eventObj?.strLeague || ''}`.toLowerCase();
-            if (round.includes('playoff') || round.includes('play-off')) return 'playoff';
-            return 'regular';
-        }
-
-        function isTeamWinnerFromEvent(eventObj, teamId, teamName) {
-            const hScore = Number(eventObj?.intHomeScore);
-            const aScore = Number(eventObj?.intAwayScore);
-            if (Number.isNaN(hScore) || Number.isNaN(aScore) || hScore === aScore) return null;
-
-            const homeMatches = String(eventObj?.idHomeTeam || '') === String(teamId)
-                || (eventObj?.strHomeTeam || '').toLowerCase().includes((teamName || '').toLowerCase());
-
-            if (homeMatches) return hScore > aScore;
-            return aScore > hScore;
-        }
-
-        function mergeMatchesIntoCollection(existingList, newList) {
-            return deduplicateMatches([...(newList || []), ...(existingList || [])]);
-        }
-
-        async function aggiornaSquadraBasket(team) {
-            const statusEl = document.getElementById(`status-${team}`);
-            const btnEl = document.getElementById(`btn-aggiorna-${team}`);
-            if (btnEl) btnEl.disabled = true;
-            if (statusEl) statusEl.textContent = 'Aggiornamento...';
-
-            const cfg = BASKET_API_CONFIG[team];
-            let foundTeamObj = null;
-
-            for (const q of cfg.queries) {
-                try {
-                    const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=${encodeURIComponent(q)}`);
-                    if (!res.ok) continue;
-                    const data = await res.json();
-                    const candidates = Array.isArray(data.teams) ? data.teams : [];
-                    const match = candidates.find(t => isSquadraMaschileValida(t, cfg.excludeKeywords));
-                    if (match && match.idTeam) {
-                        foundTeamObj = match;
-                        break;
-                    }
-                } catch (e) {}
-            }
-
-            if (!foundTeamObj) {
-                if (statusEl) statusEl.textContent = 'Raccolta locale attiva';
-                if (btnEl) btnEl.disabled = false;
-                return;
-            }
-
-            try {
-                const [lastRes, nextRes] = await Promise.allSettled([
-                    fetch(`https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=${encodeURIComponent(foundTeamObj.idTeam)}`),
-                    fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsnext.php?id=${encodeURIComponent(foundTeamObj.idTeam)}`)
-                ]);
-
-                if (lastRes.status === 'fulfilled' && lastRes.value.ok) {
-                    const lastData = await lastRes.value.json();
-                    const events = Array.isArray(lastData.results) ? lastData.results : [];
-
-                    events.forEach(ev => {
-                        if (!ev || !ev.idEvent) return;
-                        const won = isTeamWinnerFromEvent(ev, foundTeamObj.idTeam, foundTeamObj.strTeam);
-                        if (won === null) return;
-
-                        const dataParte = ev.dateEvent ? ev.dateEvent.slice(5).split('-').reverse().join('/') : '--/--';
-                        const lega = ev.strLeague ? `[${ev.strLeague}] ` : '';
-                        const entry = {
-                            id: String(ev.idEvent),
-                            won,
-                            text: `${dataParte} · ${lega}${ev.strHomeTeam} ${ev.intHomeScore} - ${ev.intAwayScore} ${ev.strAwayTeam}`
-                        };
-
-                        if (team === 'lakers') {
-                            const bucket = detectLakersBucket(ev);
-                            basketArchive.lakers[bucket].matches = mergeMatchesIntoCollection(
-                                basketArchive.lakers[bucket].matches,
-                                [entry]
-                            );
-                        } else {
-                            const bucket = detectVirtusBucket(ev.strLeague);
-                            basketArchive.virtus[bucket].matches = mergeMatchesIntoCollection(
-                                basketArchive.virtus[bucket].matches,
-                                [entry]
-                            );
-                        }
-                    });
-                }
-
-                if (nextRes.status === 'fulfilled' && nextRes.value.ok) {
-                    const nextData = await nextRes.value.json();
-                    const nextEvents = Array.isArray(nextData.events) ? nextData.events : [];
-                    const firstNext = nextEvents[0];
-                    if (firstNext && firstNext.strEvent) {
-                        const dataParte = firstNext.dateEvent ? firstNext.dateEvent.slice(5).split('-').reverse().join('/') : '--/--';
-                        const oraParte = firstNext.strTime ? `${firstNext.strTime.slice(0, 5)} CET` : '';
-                        const nextStr = `${dataParte}${oraParte ? ' ' + oraParte : ''} · ${firstNext.strEvent}`;
-
-                        if (team === 'lakers') {
-                            const bucket = detectLakersBucket(firstNext);
-                            basketArchive.lakers[bucket].nextGame = nextStr;
-                        } else {
-                            const bucket = detectVirtusBucket(firstNext.strLeague);
-                            basketArchive.virtus[bucket].nextGame = nextStr;
-                        }
-                    }
-                }
-
-                saveBasketArchive();
-                renderBasketUI();
-
-                const ora = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-                if (statusEl) statusEl.textContent = `Aggiornato alle ${ora}`;
-            } catch (e) {
-                if (statusEl) statusEl.textContent = 'Aggiornamento parziale';
-            } finally {
-                if (btnEl) btnEl.disabled = false;
-            }
-        }
-
         // GESTIONE SCHEDE CARBOIDRATI
         function switchChoTab(catName) {
             activeChoCategory = catName;
@@ -847,7 +750,6 @@
             });
         }
 
-        // COPIA TABELLA CIBI NEGLI APPUNTI
         function copyAllCarbs() {
             let text = "--- LISTA CIBI & CARBOIDRATI ---\n\n";
             Object.keys(choCategories).forEach(cat => {
@@ -869,7 +771,6 @@
             copyToClipboard(text, "Lista cibi copiata negli appunti!");
         }
 
-        // CALCOLATORE RAPIDO PASTO
         function calculateMeal() {
             const text = document.getElementById('meal-input').value.toLowerCase();
             const breakdownEl = document.getElementById('meal-breakdown');
@@ -919,7 +820,6 @@
             totalEl.innerText = `${totalCho.toFixed(1)} g`;
         }
 
-        // GESTIONE SCHEDE APPUNTI
         function switchSubTab(subTabName) {
             currentActiveSubTab = subTabName;
             document.querySelectorAll('.subtab-content').forEach(el => {
@@ -955,7 +855,6 @@
             if (tecEl) tecEl.value = localStorage.getItem('dig_notes_tecnologica') || '';
         }
 
-        // COPIA APPUNTI DELLA SCHEDA CORRENTE
         function copyActiveNote() {
             if (currentActiveSubTab === 'medica' || currentActiveSubTab === 'tecnologica') {
                 const noteVal = document.getElementById(`notes-${currentActiveSubTab}`).value.trim();
@@ -983,7 +882,6 @@
             }
         }
 
-        // TRADUZIONE AUTOMATICA GLOSSARIO
         async function addGlossaryTermAuto() {
             const termEl = document.getElementById('gloss-term');
             const btnEl = document.getElementById('btn-translate');
@@ -1043,7 +941,6 @@
             });
         }
 
-        // PARSER IOB CORRETTO
         function parseIobValue(val) {
             if (val === undefined || val === null || val === '') return null;
             if (typeof val === 'object') {
